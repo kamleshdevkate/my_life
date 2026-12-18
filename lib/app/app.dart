@@ -10,10 +10,17 @@ import '../features/todo/services/todo_notification_service.dart';
 import 'app_theme.dart';
 import 'app_navigation.dart';
 
+/// Builds MyLife's root Material app and chooses its initial screen.
+///
+/// Firebase setup errors route to setup instructions; otherwise [AuthGate]
+/// switches between login and the dashboard as authentication changes.
 class MyLifeApp extends StatelessWidget {
   const MyLifeApp({super.key, required this.firebaseConfigured});
+
+  /// Whether Firebase initialization succeeded in [main].
   final bool firebaseConfigured;
 
+  /// Builds app theme/navigation and routes notification launches to a task.
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {

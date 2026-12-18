@@ -6,14 +6,19 @@ import 'package:cryptography/cryptography.dart';
 import '../../../core/database/app_database.dart';
 import '../models/password_entry.dart';
 
+/// User-facing failure from vault setup, PIN verification, or encryption.
 class PasswordVaultException implements Exception {
   const PasswordVaultException(this.message);
+
+  /// Explanation shown by the password vault and journal screens.
   final String message;
 
   @override
   String toString() => message;
 }
 
+/// Owns PIN-derived encryption keys and encrypts password and journal content.
+/// Screens call it after PIN input; encrypted records are stored by [AppDatabase].
 class PasswordVaultService {
   PasswordVaultService(this._database);
 
@@ -30,11 +35,15 @@ class PasswordVaultService {
   );
 
   SecretKey? _key;
+
+  /// Whether this service currently holds the decrypted in-memory vault key.
   bool get isUnlocked => _key != null;
 
+  /// Checks SQLite for vault setup metadata before showing setup or PIN entry.
   Future<bool> hasVault() async =>
       await _database.getPasswordVaultSettings() != null;
 
+  /// Validates a four-digit PIN, derives a key, and persists salt/verifier data.
   Future<void> createVault(String pin) async {
     if (!RegExp(r'^[0-9]{4}$').hasMatch(pin)) {
       throw const PasswordVaultException('The vault PIN must be 4 digits.');
@@ -62,6 +71,7 @@ class PasswordVaultService {
     }
   }
 
+  /// Derives the PIN key and unlocks only if the stored verifier decrypts.
   Future<void> unlock(String pin) async {
     final settings = await _database.getPasswordVaultSettings();
     if (settings == null) {
@@ -82,6 +92,7 @@ class PasswordVaultService {
     }
   }
 
+  /// Decrypts saved password records for display after the vault is unlocked.
   Future<List<PasswordEntry>> getEntries() async {
     final key = _requireKey();
     final rows = await _database.getEncryptedPasswordEntries();
@@ -109,6 +120,7 @@ class PasswordVaultService {
     return entries;
   }
 
+  /// Encrypts form values and inserts or updates one password in SQLite.
   Future<void> saveEntry({
     int? id,
     String? createdAt,
@@ -134,6 +146,7 @@ class PasswordVaultService {
     );
   }
 
+  /// Deletes an encrypted password record after confirming the vault is open.
   Future<void> deleteEntry(int id) async {
     _requireKey();
     await _database.deleteEncryptedPasswordEntry(id);
@@ -154,11 +167,13 @@ class PasswordVaultService {
   bool isJournalContentEncrypted(String content) =>
       content.startsWith(_formatPrefix);
 
+  /// Locks and removes vault settings and encrypted password records.
   Future<void> resetVault() async {
     await lock();
     await _database.deletePasswordVault();
   }
 
+  /// Drops and destroys the in-memory encryption key when leaving protected UI.
   Future<void> lock() async {
     final key = _key;
     _key = null;

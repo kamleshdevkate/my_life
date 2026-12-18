@@ -9,6 +9,8 @@ import '../../password_manager/screens/password_manager_screen.dart';
 import '../../password_manager/services/password_vault_service.dart';
 import '../models/journal_entry.dart';
 
+/// Provides the PIN-locked journal list, search, and dated entry editor.
+/// The screen encrypts entry text through the shared password vault service.
 class DailyJournalScreen extends StatefulWidget {
   const DailyJournalScreen({super.key});
 
@@ -16,6 +18,7 @@ class DailyJournalScreen extends StatefulWidget {
   State<DailyJournalScreen> createState() => _DailyJournalScreenState();
 }
 
+/// Loads local entries and controls vault, search, editing, and date navigation.
 class _DailyJournalScreenState extends State<DailyJournalScreen>
     with WidgetsBindingObserver {
   final _database = AppDatabase.instance;
@@ -31,6 +34,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
   bool _loading = true;
   String? _error;
 
+  /// Starts lifecycle observation and checks whether the shared vault is set up.
   @override
   void initState() {
     super.initState();
@@ -38,6 +42,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     _checkVault();
   }
 
+  /// Locks and clears journal text when the app is backgrounded.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if ((state == AppLifecycleState.paused ||
@@ -57,6 +62,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     super.dispose();
   }
 
+  /// Decides whether this screen can show PIN entry or needs vault setup first.
   Future<void> _checkVault() async {
     try {
       final exists = await _vault.hasVault();
@@ -75,12 +81,14 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     }
   }
 
+  /// Opens the shared Password Manager setup if no master PIN exists yet.
   Future<void> _openPasswordManager() async {
     await Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const PasswordManagerScreen()));
     if (mounted) await _checkVault();
   }
 
+  /// Validates the four-digit PIN, decrypts entries, and reveals the journal.
   Future<void> _unlockJournal() async {
     final pin = _pinController.text;
     if (!RegExp(r'^[0-9]{4}$').hasMatch(pin)) {
@@ -111,6 +119,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     }
   }
 
+  /// Clears journal content from memory and destroys the active vault key.
   Future<void> _lockJournal() async {
     await _vault.lock();
     if (!mounted) return;
@@ -122,6 +131,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     });
   }
 
+  /// Reads SQLite, decrypts entries, and migrates legacy plaintext into encryption.
   Future<void> _loadEntries({bool rethrowOnError = false}) async {
     try {
       final storedEntries = await _database.getJournalEntries();
@@ -159,6 +169,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     }
   }
 
+  /// Filters entries by searching their body text while preserving date order.
   List<JournalEntry> get _visibleEntries {
     final query = _searchController.text.trim().toLowerCase();
     if (query.isEmpty) return _entries;
@@ -167,6 +178,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
         .toList();
   }
 
+  /// Opens the multi-entry editor; returned drafts are encrypted and saved to SQLite.
   Future<void> _editEntry({JournalEntry? entry}) async {
     final visibleEntries = _visibleEntries;
     final startIndex = entry == null
@@ -197,6 +209,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     }
   }
 
+  /// Confirms deletion, removes one date's entry from SQLite, and reloads the list.
   Future<void> _deleteEntry(JournalEntry entry) async {
     final delete = await showDialog<bool>(
       context: context,
@@ -222,6 +235,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     await _loadEntries();
   }
 
+  /// Shows a short success/error result after an entry operation.
   void _showMessage(String message, {bool error = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -232,6 +246,7 @@ class _DailyJournalScreenState extends State<DailyJournalScreen>
     );
   }
 
+  /// Chooses PIN gate or searchable journal list based on vault/loading state.
   @override
   Widget build(BuildContext context) {
     final entries = _visibleEntries;
@@ -581,6 +596,7 @@ class _JournalEntryDialogState extends State<_JournalEntryDialog> {
 
   JournalEntry get _currentEntry => widget.entries[_index];
 
+  /// Stores the currently edited body/date before switching entries in the dialog.
   void _captureCurrent() {
     if (widget.newEntry) return;
     final entry = _currentEntry;
@@ -591,6 +607,7 @@ class _JournalEntryDialogState extends State<_JournalEntryDialog> {
     );
   }
 
+  /// Moves the editor to a different existing entry after capturing current edits.
   void _showEntry(int index) {
     _captureCurrent();
     final entry = widget.entries[index];
@@ -610,6 +627,7 @@ class _JournalEntryDialogState extends State<_JournalEntryDialog> {
     super.dispose();
   }
 
+  /// Opens the date picker and updates the date for the currently edited draft.
   Future<void> _pickDate() async {
     final date = await showDatePicker(
       context: context,
@@ -620,6 +638,7 @@ class _JournalEntryDialogState extends State<_JournalEntryDialog> {
     if (date != null && mounted) setState(() => _date = date);
   }
 
+  /// Validates all drafts and returns them to the parent for encrypted persistence.
   void _save() {
     if (widget.newEntry) {
       final content = _contentController.text.trim();
@@ -762,6 +781,7 @@ class _JournalEntryDialogState extends State<_JournalEntryDialog> {
   }
 }
 
+/// Formats journal dates in the long day/month/year style used by entry cards.
 String _dateLabel(DateTime date) {
   const months = [
     'January',

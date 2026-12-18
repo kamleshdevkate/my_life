@@ -10,10 +10,14 @@ import '../models/person_activity.dart';
 import 'transaction_details_screen.dart';
 import 'transaction_form_screen.dart';
 
+/// Shows one person's net balance and combined transaction/payment history.
 class PersonDetailsScreen extends StatelessWidget {
   const PersonDetailsScreen({super.key, required this.personName});
+
+  /// Name used to find the person summary and query their activity timeline.
   final String personName;
 
+  /// Builds the balance card and asynchronously loaded history list.
   @override
   Widget build(BuildContext context) {
     final matches = context.watch<AppProvider>().people.where(
@@ -169,6 +173,7 @@ class PersonDetailsScreen extends StatelessWidget {
     );
   }
 
+  /// Builds one labeled outstanding subtotal in the person balance card.
   Widget _balanceRow(String label, int amount, Color color) => Row(
     children: [
       Expanded(
@@ -185,11 +190,13 @@ class PersonDetailsScreen extends StatelessWidget {
   );
 }
 
+/// One timeline item; tapping it opens the associated transaction details.
 class _ActivityTile extends StatelessWidget {
   const _ActivityTile({required this.activity, required this.onTap});
   final PersonActivity activity;
   final VoidCallback onTap;
 
+  /// Builds a dated transaction or payment row with direction and amount.
   @override
   Widget build(BuildContext context) {
     final isTransaction = activity.kind == ActivityKind.transaction;

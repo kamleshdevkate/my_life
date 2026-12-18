@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../widgets/auth_widgets.dart';
 
+/// Collects account details and creates a Firebase email or Google account.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, required this.authService});
+
+  /// Firebase authentication operations supplied by the login route.
   final AuthService authService;
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -30,6 +33,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  /// Runs account creation/sign-in while showing progress and auth errors.
   Future<void> _run(Future<Object?> Function() operation) async {
     setState(() {
       _loading = true;
@@ -44,6 +48,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  /// Builds the registration form and its email/password/Google actions.
   @override
   Widget build(BuildContext context) => AuthScaffold(
     title: 'Create your account',
@@ -138,6 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ),
   );
 
+  /// Called by Create account after the name/email/password validators pass.
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
     await _run(
@@ -149,5 +155,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  /// Called by the Google button to create or resume a Google-backed account.
   Future<void> _google() => _run(widget.authService.signInWithGoogle);
 }

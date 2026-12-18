@@ -7,10 +7,15 @@ import '../../../core/utils/money_format.dart';
 import '../models/money_transaction.dart';
 import '../models/payment.dart';
 
+/// Loads and displays payments recorded against one transaction.
+/// Payment rows are queried from SQLite through [AppProvider].
 class PaymentHistoryScreen extends StatelessWidget {
   const PaymentHistoryScreen({super.key, required this.transactionId});
+
+  /// Parent transaction database ID used for both summary and payment query.
   final int transactionId;
 
+  /// Watches the transaction and asynchronously renders its payment history.
   @override
   Widget build(BuildContext context) {
     final transactions = context.watch<AppProvider>().transactions.where(
@@ -112,6 +117,7 @@ class PaymentHistoryScreen extends StatelessWidget {
     );
   }
 
+  /// Formats one amount row in the payment summary card.
   Widget _summary(String label, int paise, {bool bold = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: Row(
@@ -136,6 +142,7 @@ class PaymentHistoryScreen extends StatelessWidget {
     ),
   );
 
+  /// Displays a payment date, optional note, and amount in the history list.
   Widget _paymentTile(Payment payment) => Card(
     child: Padding(
       padding: const EdgeInsets.all(15),

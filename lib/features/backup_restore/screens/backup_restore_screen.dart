@@ -7,6 +7,8 @@ import '../../../app/app_theme.dart';
 import '../services/backup_service.dart';
 import '../services/google_drive_service.dart';
 
+/// Presents Drive connection, manual backup, restore, and disconnect controls.
+/// It delegates file/database work to [BackupService] after user actions.
 class BackupRestoreScreen extends StatefulWidget {
   const BackupRestoreScreen({super.key});
 
@@ -14,6 +16,7 @@ class BackupRestoreScreen extends StatefulWidget {
   State<BackupRestoreScreen> createState() => _BackupRestoreScreenState();
 }
 
+/// Keeps the current Drive session, backup metadata, busy state, and feedback.
 class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   final _drive = GoogleDriveService();
   late final BackupService _backup;
@@ -23,8 +26,10 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   String? _message;
   bool _messageIsError = false;
 
+  /// Firebase account used to require the same email for Drive access.
   User? get _user => FirebaseAuth.instance.currentUser;
 
+  /// Reuses cached Drive authorization or silently restores it on screen entry.
   @override
   void initState() {
     super.initState();
@@ -51,6 +56,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     super.dispose();
   }
 
+  /// Attempts silent authorization on entry; it does not prompt the user.
   Future<void> _restoreDriveSession() async {
     final email = _user?.email;
     if (email == null || email.isEmpty) return;
@@ -64,6 +70,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
+  /// Fetches backup metadata after a cached or newly connected Drive session.
   Future<void> _loadLatestBackup(DriveSession session) async {
     try {
       final backup = await _backup.latestBackup(session);
@@ -74,6 +81,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
+  /// Starts explicit Google authorization after the user taps Connect.
   Future<void> _connectDrive() async {
     final user = _user;
     if (user == null) {
@@ -103,6 +111,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
+  /// Creates a database snapshot and uploads it after Back up now is tapped.
   Future<void> _createBackup() async {
     final session = _session;
     if (session == null) {
@@ -126,6 +135,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
+  /// Confirms replacement, then downloads and restores the Drive snapshot.
   Future<void> _restoreBackup() async {
     final session = _session;
     if (session == null) {
@@ -169,6 +179,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
+  /// Confirms and revokes Drive authorization while leaving Firebase signed in.
   Future<void> _disconnectDrive() async {
     final shouldDisconnect = await showDialog<bool>(
       context: context,
@@ -209,6 +220,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
+  /// Updates the status text displayed after a backup operation.
   void _showMessage(String message, {bool error = false}) {
     if (!mounted) return;
     setState(() {
@@ -217,6 +229,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     });
   }
 
+  /// Converts service/API exceptions into a concise message for this screen.
   String _friendlyError(Object error) {
     if (error is DriveBackupException) return error.message;
     if (error is FormatException) return error.message;
@@ -224,6 +237,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     return 'The backup operation failed. Check your internet connection and try again.';
   }
 
+  /// Builds the controls and metadata; button callbacks start async operations.
   @override
   Widget build(BuildContext context) {
     final session = _session;
@@ -345,6 +359,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     );
   }
 
+  /// Formats the last successful Drive backup timestamp for display.
   String _dateLabel(DateTime? value) {
     if (value == null) return 'Date unavailable';
     final local = value.toLocal();
@@ -357,6 +372,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     return 'Last successful backup: $date at $time';
   }
 
+  /// Converts Drive's byte count to a readable B, KB, or MB label.
   String _sizeLabel(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';

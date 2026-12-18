@@ -10,10 +10,15 @@ import 'payment_form_screen.dart';
 import 'payment_history_screen.dart';
 import 'transaction_form_screen.dart';
 
+/// Shows one transaction, its person-level balance, and payment actions/history.
+/// The overview and person screens navigate here using the transaction ID.
 class TransactionDetailsScreen extends StatelessWidget {
   const TransactionDetailsScreen({super.key, required this.transactionId});
+
+  /// Database ID used to find the live transaction in [AppProvider].
   final int transactionId;
 
+  /// Rebuilds from provider state and routes edit, delete, and payment actions.
   @override
   Widget build(BuildContext context) {
     final matches = context.watch<AppProvider>().transactions.where(
@@ -295,6 +300,7 @@ class TransactionDetailsScreen extends StatelessWidget {
     );
   }
 
+  /// Lays out one label/value pair in the transaction summary card.
   Widget _detailRow(String label, String value, {bool emphasize = false}) =>
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),

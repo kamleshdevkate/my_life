@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// Shared colors and Material theme used by all MyLife screens.
 abstract final class AppTheme {
+  /// Main brand color used for primary buttons and selected controls.
   static const purple = Color(0xFF6652D9);
+
+  /// Main text color for headings and emphasized labels.
   static const navy = Color(0xFF20233B);
+
+  /// Color for amounts owed to the user and successful states.
   static const green = Color(0xFF25835B);
+
+  /// Color for amounts the user owes and error states.
   static const red = Color(0xFFC44452);
+
+  /// Default page background color.
   static const background = Color(0xFFF7F7FB);
 
+  /// Creates the shared Material 3 theme and component styling.
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(seedColor: purple)
         .copyWith(primary: purple, surface: Colors.white, error: red);

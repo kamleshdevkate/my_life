@@ -7,19 +7,25 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../models/money_transaction.dart';
 
+/// Adds a lent/borrowed record or edits an existing transaction.
 class TransactionFormScreen extends StatefulWidget {
   const TransactionFormScreen({
     super.key,
     this.transaction,
     this.initialPersonName,
   });
+
+  /// Existing transaction to edit; null means create a new row.
   final MoneyTransaction? transaction;
+
+  /// Optional person name prefilled when opened from that person's page.
   final String? initialPersonName;
 
   @override
   State<TransactionFormScreen> createState() => _TransactionFormScreenState();
 }
 
+/// Owns form inputs, date/type selections, validation, and save feedback.
 class _TransactionFormScreenState extends State<TransactionFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
@@ -33,6 +39,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
 
   bool get _editing => widget.transaction != null;
 
+  /// Prefills controller values from the edit target or navigation arguments.
   @override
   void initState() {
     super.initState();
@@ -50,6 +57,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     _type = item?.type ?? TransactionType.lent;
   }
 
+  /// Releases text and focus controllers when the form route is removed.
   @override
   void dispose() {
     _name.dispose();
@@ -59,6 +67,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     super.dispose();
   }
 
+  /// Opens the system date picker and returns the chosen date, if any.
   Future<DateTime?> _pickDate(DateTime initial) => showDatePicker(
     context: context,
     initialDate: initial,
@@ -66,6 +75,9 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     lastDate: DateTime(2100),
   );
 
+  /// Validates the form, writes through AppProvider, and closes on success.
+  ///
+  /// Triggered by the Save transaction or Save changes button.
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final paise = parseMoney(_amount.text)!;
@@ -119,6 +131,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     }
   }
 
+  /// Builds the form, autocomplete, date fields, and save button.
   @override
   Widget build(BuildContext context) {
     final item = widget.transaction;
@@ -300,6 +313,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     );
   }
 
+  /// Builds a lent/borrowed selector, disabled when payments already exist.
   Widget _typeButton(TransactionType value, String label) {
     final selected = _type == value;
     final disabled =
@@ -323,6 +337,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     );
   }
 
+  /// Builds a date row that opens a picker and can optionally be cleared.
   Widget _dateField({
     required String label,
     required DateTime? value,

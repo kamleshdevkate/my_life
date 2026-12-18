@@ -3,14 +3,20 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'google_sign_in_initializer.dart';
 
+/// Wraps Firebase Authentication and Google sign-in for the auth screens.
 class AuthService {
   AuthService(this._auth);
 
+  /// Firebase SDK instance used to perform account operations.
   final FirebaseAuth _auth;
 
+  /// Stream consumed by [AuthGate] to choose login or dashboard.
   Stream<User?> get authStateChanges => _auth.authStateChanges();
+
+  /// Currently authenticated Firebase user, if any.
   User? get currentUser => _auth.currentUser;
 
+  /// Creates an email/password account and stores [name] as its display name.
   Future<UserCredential> register({
     required String name,
     required String email,
@@ -24,15 +30,20 @@ class AuthService {
     return result;
   }
 
+  /// Signs in with an existing email/password Firebase account.
   Future<UserCredential> signIn({
     required String email,
     required String password,
   }) =>
       _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
 
+  /// Asks Firebase to email a password-reset link to [email].
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email.trim());
 
+  /// Authenticates through Google and exchanges its ID token with Firebase.
+  ///
+  /// Returns null when the user cancels the Google account picker.
   Future<UserCredential?> signInWithGoogle() async {
     await GoogleSignInInitializer.ensureInitialized();
     try {
@@ -49,6 +60,7 @@ class AuthService {
     }
   }
 
+  /// Ends the Firebase session and any initialized Google sign-in session.
   Future<void> signOut() async {
     await _auth.signOut();
     if (GoogleSignInInitializer.isInitialized) {
@@ -57,6 +69,7 @@ class AuthService {
   }
 }
 
+/// Converts Firebase and Google authentication failures into UI-safe text.
 String authErrorMessage(Object error) {
   if (error is FirebaseAuthException) {
     return switch (error.code) {

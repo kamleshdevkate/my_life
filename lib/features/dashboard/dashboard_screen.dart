@@ -7,11 +7,13 @@ import '../money_management/screens/overview_screen.dart';
 import '../password_manager/screens/password_manager_screen.dart';
 import '../todo/screens/todo_screen.dart';
 
+/// Shows the user's feature cards and shortcuts after authentication.
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, this.onSignOut});
 
   final Future<void> Function()? onSignOut;
 
+  /// Builds the dashboard; tapping a module card pushes its feature route.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -139,6 +141,7 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
+/// Reusable dashboard card for a module or a not-yet-available feature.
 class _ModuleCard extends StatelessWidget {
   const _ModuleCard({
     required this.title,
@@ -155,6 +158,7 @@ class _ModuleCard extends StatelessWidget {
   final VoidCallback? onTap;
   final bool comingSoon;
 
+  /// Builds a tappable card when a route exists, otherwise a disabled preview.
   @override
   Widget build(BuildContext context) => Card(
     child: InkWell(

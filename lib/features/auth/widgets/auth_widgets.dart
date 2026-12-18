@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_theme.dart';
 
+/// Shared centered layout and MyLife branding for authentication pages.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -14,6 +15,7 @@ class AuthScaffold extends StatelessWidget {
   final String subtitle;
   final Widget child;
 
+  /// Builds the standard auth-page scaffold around the provided form content.
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -51,6 +53,7 @@ class AuthScaffold extends StatelessWidget {
   );
 }
 
+/// Configurable text field wrapper used by login and registration forms.
 class AuthTextField extends StatelessWidget {
   const AuthTextField({
     super.key,
@@ -75,6 +78,7 @@ class AuthTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
 
+  /// Builds a Material field and forwards input to its validator/controller.
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
@@ -91,6 +95,7 @@ class AuthTextField extends StatelessWidget {
   );
 }
 
+/// Main auth action button; disabled and replaced by progress while loading.
 class AuthSubmitButton extends StatelessWidget {
   const AuthSubmitButton({
     super.key,
@@ -102,6 +107,7 @@ class AuthSubmitButton extends StatelessWidget {
   final bool loading;
   final VoidCallback? onPressed;
 
+  /// Builds the full-width submit button and triggers [onPressed] on tap.
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 52,
@@ -125,6 +131,7 @@ class AuthSubmitButton extends StatelessWidget {
   );
 }
 
+/// Starts Google sign-in when tapped and reflects the parent loading state.
 class GoogleSignInButton extends StatelessWidget {
   const GoogleSignInButton({
     super.key,
@@ -134,6 +141,7 @@ class GoogleSignInButton extends StatelessWidget {
   final bool loading;
   final VoidCallback? onPressed;
 
+  /// Builds the branded Google action used on login and registration.
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 50,
@@ -161,10 +169,12 @@ class GoogleSignInButton extends StatelessWidget {
   );
 }
 
+/// Displays an authentication error without taking layout space when absent.
 class AuthErrorMessage extends StatelessWidget {
   const AuthErrorMessage(this.message, {super.key});
   final String? message;
 
+  /// Builds the error banner when [message] contains a failure description.
   @override
   Widget build(BuildContext context) {
     if (message == null) return const SizedBox.shrink();
@@ -183,8 +193,11 @@ class AuthErrorMessage extends StatelessWidget {
   }
 }
 
+/// Separates email/password actions from the Google sign-in button.
 class AuthDivider extends StatelessWidget {
   const AuthDivider({super.key});
+
+  /// Builds the horizontal “or” separator.
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.symmetric(vertical: 18),
@@ -201,6 +214,7 @@ class AuthDivider extends StatelessWidget {
   );
 }
 
+/// Shows a short prompt and navigation action below an auth form.
 class AuthFooter extends StatelessWidget {
   const AuthFooter({
     super.key,
@@ -211,6 +225,8 @@ class AuthFooter extends StatelessWidget {
   final String prompt;
   final String action;
   final VoidCallback onTap;
+
+  /// Builds the footer and invokes [onTap] when the action text is selected.
   @override
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
@@ -227,8 +243,11 @@ class AuthFooter extends StatelessWidget {
   );
 }
 
+/// Compact MyLife logo and wordmark used by authentication screens.
 class _Brand extends StatelessWidget {
   const _Brand();
+
+  /// Builds the icon and brand name row.
   @override
   Widget build(BuildContext context) => Row(
     children: [

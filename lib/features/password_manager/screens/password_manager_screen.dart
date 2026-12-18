@@ -76,6 +76,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     super.dispose();
   }
 
+  /// Reads vault setup metadata and selects setup or PIN-unlock UI on entry.
   Future<void> _loadVaultState() async {
     try {
       final exists = await _vault.hasVault();
@@ -93,6 +94,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     }
   }
 
+  /// Validates matching four-digit PIN fields, creates the vault, then loads entries.
   Future<void> _createVault() async {
     final pin = _masterController.text;
     if (!RegExp(r'^[0-9]{4}$').hasMatch(pin)) {
@@ -111,6 +113,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Verifies the entered PIN and decrypts saved entries after the unlock action.
   Future<void> _unlockVault() async {
     if (_masterController.text.isEmpty) {
       setState(() => _error = 'Enter your 4-digit vault PIN.');
@@ -124,6 +127,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Wraps an async screen operation with loading/error state and lock checks.
   Future<void> _runBusy(Future<void> Function() action) async {
     setState(() {
       _busy = true;
@@ -145,6 +149,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     }
   }
 
+  /// Loads decrypted records and switches the vault UI to its list page.
   Future<void> _showEntries() async {
     late final List<PasswordEntry> entries;
     try {
@@ -171,6 +176,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Clears decrypted data, clipboard content, and encryption key on lock/background.
   Future<void> _lockVault() async {
     _clipboardTimer?.cancel();
     final clearClipboard = _clearCopiedPassword();
@@ -187,6 +193,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Clears password/PIN form controllers so secrets are not retained in widgets.
   void _clearSensitiveFields() {
     _masterController.clear();
     _confirmController.clear();
@@ -198,6 +205,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     _copiedPassword = null;
   }
 
+  /// Clears the clipboard only if it still contains the password MyLife copied.
   Future<void> _clearCopiedPassword() async {
     final copied = _copiedPassword;
     _copiedPassword = null;
@@ -212,6 +220,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     }
   }
 
+  /// Clears the editor and opens the form for a new password record.
   void _openNewEntry() {
     _selected = null;
     _titleController.clear();
@@ -223,6 +232,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     setState(() => _page = _VaultPage.form);
   }
 
+  /// Copies the selected entry into form controllers before opening edit mode.
   void _editSelected() {
     final entry = _selected;
     if (entry == null) return;
@@ -237,6 +247,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Validates required fields, encrypts through the service, and refreshes the list.
   Future<void> _saveEntry() async {
     final title = _titleController.text.trim();
     final password = _passwordController.text;
@@ -264,6 +275,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Confirms deletion, removes the selected encrypted record, and reloads entries.
   Future<void> _deleteSelected() async {
     final entry = _selected;
     if (entry == null) return;
@@ -291,6 +303,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Confirms destructive vault reset, then clears its settings and password records.
   Future<void> _resetVault() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -325,6 +338,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     });
   }
 
+  /// Copies a revealed password temporarily and starts the clipboard-clear timer.
   Future<void> _copyPassword(String password) async {
     await Clipboard.setData(ClipboardData(text: password));
     _clipboardTimer?.cancel();
@@ -341,6 +355,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     }
   }
 
+  /// Opens password generator controls and fills the password field on acceptance.
   Future<void> _showGenerator() async {
     var length = 20.0;
     final generated = await showDialog<String>(
@@ -383,6 +398,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     }
   }
 
+  /// Builds a random password from the character groups selected in the dialog.
   String _generatePassword(int length) {
     const lower = 'abcdefghijkmnopqrstuvwxyz';
     const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -406,6 +422,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     return chars.join();
   }
 
+  /// Applies the vault search text to decrypted title, username, and website fields.
   List<PasswordEntry> get _visibleEntries {
     final query = _searchController.text.trim().toLowerCase();
     if (query.isEmpty) return _entries;
@@ -422,6 +439,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen>
     _ => 'Password Manager',
   };
 
+  /// Renders setup, locked, list, edit, or details UI based on [_page].
   @override
   Widget build(BuildContext context) {
     return PopScope(

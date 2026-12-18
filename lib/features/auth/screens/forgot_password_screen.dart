@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../widgets/auth_widgets.dart';
 
+/// Lets a signed-out user request Firebase's email password-reset link.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key, required this.authService});
+
+  /// Firebase auth wrapper used to send the reset email.
   final AuthService authService;
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -23,6 +26,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
+  /// Builds the email field, validation message, and send-link action.
   @override
   Widget build(BuildContext context) => AuthScaffold(
     title: 'Reset your password',
@@ -78,6 +82,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     ),
   );
 
+  /// Called by Send reset link after the email passes form validation.
   Future<void> _send() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {

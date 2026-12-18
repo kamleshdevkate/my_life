@@ -10,13 +10,25 @@ import '../../features/money_management/models/payment.dart';
 import '../../features/todo/models/todo_task.dart';
 import '../../features/diary/models/journal_entry.dart';
 
+/// Opens the app-private SQLite database and provides typed feature queries.
+///
+/// Finance, Password Manager, To-Do, and Journal screens use this singleton.
 class AppDatabase {
   AppDatabase._();
+
+  /// Process-wide database helper shared by all screens and services.
   static final instance = AppDatabase._();
+
+  /// Current SQLite schema version; increment when adding a migration.
   static const schemaVersion = 4;
+
+  /// Lazily opened SQLite connection reused during this process.
   Database? _database;
+
+  /// Resolved private file path used for snapshot and restore operations.
   String? _databaseFilePath;
 
+  /// Opens the local database on first use and recovers interrupted restores.
   Future<Database> get database async {
     if (_database != null) return _database!;
     final folder = await getDatabasesPath();
@@ -55,6 +67,7 @@ class AppDatabase {
     return _database!;
   }
 
+  /// Opens or creates a database file and applies schema upgrades when needed.
   Future<Database> _openDatabaseAt(String filePath, {bool readOnly = false}) =>
       openDatabase(
         filePath,
@@ -109,6 +122,7 @@ class AppDatabase {
         },
       );
 
+  /// Creates encrypted credential and vault-verifier tables for a new schema.
   Future<void> _createPasswordVaultTables(DatabaseExecutor db) async {
     await db.execute('''
       CREATE TABLE password_vault_settings (
@@ -128,6 +142,7 @@ class AppDatabase {
     ''');
   }
 
+  /// Creates task storage and the index used to sort/filter due tasks.
   Future<void> _createTodoTasksTable(DatabaseExecutor db) async {
     await db.execute('''
       CREATE TABLE todo_tasks (
@@ -147,6 +162,7 @@ class AppDatabase {
     );
   }
 
+  /// Creates the local journal table and its newest-date-first index.
   Future<void> _createJournalEntriesTable(DatabaseExecutor db) async {
     await db.execute('''
       CREATE TABLE journal_entries (
@@ -164,6 +180,10 @@ class AppDatabase {
 
   /// Returns a standalone, consistent SQLite snapshot for a manual backup.
   /// SQLite's WAL is checkpointed and the connection is closed before copying.
+  /// Produces a consistent SQLite byte snapshot for a user-requested backup.
+  ///
+  /// Checkpoints the WAL and briefly closes/reopens the database so pending
+  /// writes are included in the copied file.
   Future<Uint8List> createConsistentSnapshot() async {
     final db = await database;
     final checkpoint = await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
@@ -185,6 +205,10 @@ class AppDatabase {
 
   /// Validates a downloaded database, then atomically replaces the local file.
   /// The old file is retained until the restored database has passed checks.
+  /// Validates a downloaded database and safely swaps it for the local file.
+  ///
+  /// A staged file and temporary previous copy allow recovery if validation or
+  /// the final replacement fails.
   Future<void> restoreFromBackup(Uint8List bytes) async {
     final folder = await getDatabasesPath();
     _databaseFilePath ??= path.join(folder, 'mylife.db');
@@ -245,6 +269,7 @@ class AppDatabase {
     }
   }
 
+  /// Checks database integrity, supported schema, required tables, and links.
   Future<void> _validateDatabase(Database db) async {
     final integrity = await db.rawQuery('PRAGMA integrity_check');
     if (integrity.isEmpty || integrity.first.values.first != 'ok') {
@@ -287,6 +312,7 @@ class AppDatabase {
     }
   }
 
+  /// Removes SQLite WAL/journal files before replacing their main database.
   Future<void> _deleteDatabaseSidecars(String filePath) async {
     for (final suffix in const ['-wal', '-shm', '-journal']) {
       final sidecar = File('$filePath$suffix');
@@ -294,6 +320,7 @@ class AppDatabase {
     }
   }
 
+  /// Loads transactions joined with person names and summed payments.
   Future<List<MoneyTransaction>> getTransactions() async {
     final db = await database;
     final rows = await db.rawQuery('''
@@ -306,6 +333,7 @@ class AppDatabase {
     return rows.map(MoneyTransaction.fromMap).toList();
   }
 
+  /// Loads one transaction's payment rows, newest payment date first.
   Future<List<Payment>> getPayments(int transactionId) async {
     final db = await database;
     final rows = await db.query(
@@ -317,6 +345,7 @@ class AppDatabase {
     return rows.map(Payment.fromMap).toList();
   }
 
+  /// Returns a date-sorted timeline combining a person's transactions/payments.
   Future<List<PersonActivity>> getPersonHistory(String personName) async {
     final db = await database;
     final rows = await db.rawQuery(
@@ -342,6 +371,7 @@ class AppDatabase {
     return rows.map(PersonActivity.fromMap).toList();
   }
 
+  /// Atomically reuses or creates a person and inserts their transaction.
   Future<void> addTransaction({
     required String personName,
     required TransactionType type,
@@ -379,6 +409,7 @@ class AppDatabase {
     });
   }
 
+  /// Updates a transaction and reuses or creates its destination person row.
   Future<void> updateTransaction({
     required MoneyTransaction transaction,
     required String personName,
@@ -419,6 +450,7 @@ class AppDatabase {
     });
   }
 
+  /// Inserts a repayment after checking it does not exceed the remaining sum.
   Future<void> addPayment({
     required MoneyTransaction transaction,
     required int amountPaise,
@@ -453,17 +485,20 @@ class AppDatabase {
     });
   }
 
+  /// Deletes an original transaction; SQLite cascades deletion to its payments.
   Future<void> deleteTransaction(int id) async {
     final db = await database;
     await db.delete('money_transactions', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Reads the salt and encrypted PIN verifier used to unlock the vault.
   Future<Map<String, Object?>?> getPasswordVaultSettings() async {
     final db = await database;
     final rows = await db.query('password_vault_settings', where: 'id = 1');
     return rows.isEmpty ? null : rows.first;
   }
 
+  /// Saves the new vault's salt and encrypted verification value.
   Future<void> createPasswordVaultSettings({
     required String salt,
     required String verifier,
@@ -477,6 +512,7 @@ class AppDatabase {
     });
   }
 
+  /// Removes vault settings and password rows when the user resets the vault.
   Future<void> deletePasswordVault() async {
     final db = await database;
     await db.transaction((txn) async {
@@ -485,11 +521,13 @@ class AppDatabase {
     });
   }
 
+  /// Returns encrypted credential rows for decryption by PasswordVaultService.
   Future<List<Map<String, Object?>>> getEncryptedPasswordEntries() async {
     final db = await database;
     return db.query('password_vault_entries', orderBy: 'updated_at DESC');
   }
 
+  /// Inserts or updates a ciphertext credential row and returns its row ID.
   Future<int> saveEncryptedPasswordEntry({
     int? id,
     required String encryptedPayload,
@@ -513,11 +551,13 @@ class AppDatabase {
     return id;
   }
 
+  /// Deletes one encrypted credential by its SQLite ID.
   Future<void> deleteEncryptedPasswordEntry(int id) async {
     final db = await database;
     await db.delete('password_vault_entries', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Loads tasks ordered with active and soonest-due tasks first.
   Future<List<TodoTask>> getTodoTasks() async {
     final db = await database;
     final rows = await db.query(
@@ -527,6 +567,7 @@ class AppDatabase {
     return rows.map(TodoTask.fromMap).toList();
   }
 
+  /// Inserts or updates a task and returns its persistent row ID.
   Future<int> saveTodoTask(TodoTask task) async {
     final db = await database;
     final now = DateTime.now().toIso8601String();
@@ -544,6 +585,7 @@ class AppDatabase {
     return task.id!;
   }
 
+  /// Changes a task's completion flag and refreshes its update timestamp.
   Future<void> setTodoTaskCompleted(int id, bool completed) async {
     final db = await database;
     await db.update(
@@ -557,11 +599,13 @@ class AppDatabase {
     );
   }
 
+  /// Deletes a task row; its screen cancels any scheduled notification too.
   Future<void> deleteTodoTask(int id) async {
     final db = await database;
     await db.delete('todo_tasks', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Loads journal rows newest date first; content may still be ciphertext.
   Future<List<JournalEntry>> getJournalEntries() async {
     final db = await database;
     final rows = await db.query(
@@ -571,6 +615,7 @@ class AppDatabase {
     return rows.map(JournalEntry.fromMap).toList();
   }
 
+  /// Inserts or updates a journal row; caller encrypts content before saving.
   Future<int> saveJournalEntry({
     int? id,
     required DateTime entryDate,
@@ -595,11 +640,13 @@ class AppDatabase {
     return id;
   }
 
+  /// Deletes one journal entry after the screen confirms the user's action.
   Future<void> deleteJournalEntry(int id) async {
     final db = await database;
     await db.delete('journal_entries', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Replaces stored content during legacy-entry encryption migration.
   Future<void> updateJournalEntryContent(int id, String content) async {
     final db = await database;
     await db.update(
@@ -610,6 +657,7 @@ class AppDatabase {
     );
   }
 
+  /// Converts a date to the database's sortable `YYYY-MM-DD` representation.
   String _dateOnly(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 }

@@ -7,13 +7,17 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../models/money_transaction.dart';
 
+/// Collects a repayment amount, payment date, and optional note.
 class PaymentFormScreen extends StatefulWidget {
   const PaymentFormScreen({super.key, required this.transaction});
+
+  /// Transaction whose remaining balance limits the payment amount.
   final MoneyTransaction transaction;
   @override
   State<PaymentFormScreen> createState() => _PaymentFormScreenState();
 }
 
+/// Owns payment form state and sends valid amounts to AppProvider.
 class _PaymentFormScreenState extends State<PaymentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController();
@@ -21,6 +25,7 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
   DateTime _date = DateTime.now();
   bool _saving = false;
 
+  /// Releases text controllers when the payment route closes.
   @override
   void dispose() {
     _amount.dispose();
@@ -28,6 +33,9 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
     super.dispose();
   }
 
+  /// Validates the amount, records the payment, and closes on success.
+  ///
+  /// Triggered by the Record payment button.
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -50,6 +58,7 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
     }
   }
 
+  /// Builds the payment form and shows the transaction's remaining balance.
   @override
   Widget build(BuildContext context) {
     final isLent = widget.transaction.type == TransactionType.lent;

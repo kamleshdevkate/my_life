@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
 
+/// Explains Firebase setup when app configuration is missing or incomplete.
 class FirebaseSetupScreen extends StatelessWidget {
   const FirebaseSetupScreen({super.key});
 
+  /// Shows project linking steps instead of entering the normal auth flow.
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -83,8 +85,11 @@ class FirebaseSetupScreen extends StatelessWidget {
   );
 }
 
+/// Small MyLife brand mark used at the top of the setup instructions.
 class _AuthBrand extends StatelessWidget {
   const _AuthBrand();
+
+  /// Renders the icon and app name.
   @override
   Widget build(BuildContext context) => Row(
     children: [
@@ -110,10 +115,17 @@ class _AuthBrand extends StatelessWidget {
   );
 }
 
+/// Renders one numbered instruction in the Firebase setup checklist.
 class _SetupStep extends StatelessWidget {
   const _SetupStep({required this.number, required this.text});
+
+  /// Number shown in the step badge.
   final String number;
+
+  /// Instruction text shown next to the badge.
   final String text;
+
+  /// Lays out the badge and its setup instruction.
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),

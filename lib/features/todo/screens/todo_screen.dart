@@ -5,17 +5,21 @@ import '../../../core/database/app_database.dart';
 import '../models/todo_task.dart';
 import '../services/todo_notification_service.dart';
 
+/// Categories selected by the To-Do list filter chips.
 enum _TaskFilter { all, today, upcoming, completed }
 
+/// Lists tasks and opens the task editor, with reminders scheduled locally.
 class TodoScreen extends StatefulWidget {
   const TodoScreen({super.key, this.openTaskId});
 
+  /// Optional task ID passed when the app is opened from a reminder notification.
   final int? openTaskId;
 
   @override
   State<TodoScreen> createState() => _TodoScreenState();
 }
 
+/// Loads SQLite tasks and coordinates edits with local notification scheduling.
 class _TodoScreenState extends State<TodoScreen> {
   final _database = AppDatabase.instance;
   final _notifications = TodoNotificationService.instance;
@@ -24,12 +28,14 @@ class _TodoScreenState extends State<TodoScreen> {
   bool _loading = true;
   int? _openedTaskId;
 
+  /// Loads persisted tasks and reconciles their reminders when the screen opens.
   @override
   void initState() {
     super.initState();
     _loadTasks();
   }
 
+  /// Reads SQLite, repairs reminder schedules, and opens a tapped task if needed.
   Future<void> _loadTasks() async {
     try {
       final tasks = await _database.getTodoTasks();
@@ -56,6 +62,7 @@ class _TodoScreenState extends State<TodoScreen> {
     }
   }
 
+  /// Applies the selected all/today/upcoming/completed filter to loaded tasks.
   List<TodoTask> get _visibleTasks {
     final now = DateTime.now();
     return _tasks.where((task) {
@@ -78,6 +85,7 @@ class _TodoScreenState extends State<TodoScreen> {
     }).toList();
   }
 
+  /// Opens add/edit dialog, validates permissions, persists, then schedules reminder.
   Future<void> _showTaskForm({TodoTask? task}) async {
     final result = await showDialog<TodoTask>(
       context: context,
@@ -138,6 +146,7 @@ class _TodoScreenState extends State<TodoScreen> {
     if (reminderMessage.isNotEmpty) _message(reminderMessage);
   }
 
+  /// Persists completion and cancels or restores the task's scheduled reminder.
   Future<void> _complete(TodoTask task, bool completed) async {
     final id = task.id;
     if (id == null) return;
@@ -150,6 +159,7 @@ class _TodoScreenState extends State<TodoScreen> {
     await _loadTasks();
   }
 
+  /// Confirms deletion, removes the task from SQLite, and cancels its reminder.
   Future<void> _delete(TodoTask task) async {
     final shouldDelete = await showDialog<bool>(
       context: context,
@@ -174,6 +184,7 @@ class _TodoScreenState extends State<TodoScreen> {
     await _loadTasks();
   }
 
+  /// Shows an operation result as a snackbar.
   void _message(String text, {bool error = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -184,6 +195,7 @@ class _TodoScreenState extends State<TodoScreen> {
     );
   }
 
+  /// Builds filters, counts, and task cards from the currently loaded tasks.
   @override
   Widget build(BuildContext context) {
     final activeCount = _tasks.where((task) => !task.completed).length;
@@ -516,6 +528,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
     super.dispose();
   }
 
+  /// Picks a due date/time; task reminders use this saved timestamp automatically.
   Future<void> _pickDue() async {
     final now = DateTime.now();
     final initial = _dueAt ?? now.add(const Duration(hours: 1));
@@ -543,6 +556,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
     });
   }
 
+  /// Validates form values and returns a task object to the screen's save flow.
   void _save() {
     final title = _titleController.text.trim();
     if (title.isEmpty) {

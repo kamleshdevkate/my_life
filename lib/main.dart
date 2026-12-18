@@ -8,6 +8,9 @@ import 'core/database/app_database.dart';
 import 'firebase_options.dart';
 import 'features/todo/services/todo_notification_service.dart';
 
+/// Initializes Flutter, plugins, Firebase, shared state, and the root app.
+///
+/// This is the first Dart function run when Flutter launches the application.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await TodoNotificationService.instance.initialize();

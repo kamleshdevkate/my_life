@@ -5,8 +5,12 @@ import 'package:google_sign_in/google_sign_in.dart';
 abstract final class GoogleSignInInitializer {
   static Future<void>? _initialization;
 
+  /// Whether a GoogleSignIn initialization attempt has been cached.
   static bool get isInitialized => _initialization != null;
 
+  /// Initializes the Google singleton once, sharing concurrent attempts.
+  ///
+  /// Clears the cached future on failure so a later user action can retry.
   static Future<void> ensureInitialized() async {
     final current = _initialization;
     if (current != null) {

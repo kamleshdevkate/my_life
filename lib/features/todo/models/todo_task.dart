@@ -1,5 +1,7 @@
+/// Priority displayed on a task card and saved with the task.
 enum TodoPriority { low, normal, high }
 
+/// Local task data plus the settings used to schedule its reminder.
 class TodoTask {
   const TodoTask({
     this.id,
@@ -13,16 +15,34 @@ class TodoTask {
     this.updatedAt,
   });
 
+  /// SQLite row ID, null until a new task is first saved.
   final int? id;
+
+  /// Required short name shown in the task list and reminder notification.
   final String title;
+
+  /// Optional supporting details shown when editing the task.
   final String notes;
+
+  /// Optional local due date/time; a future value can trigger a reminder.
   final DateTime? dueAt;
+
+  /// User-selected task priority.
   final TodoPriority priority;
+
+  /// Whether the app should schedule a local notification for this task.
   final bool reminderEnabled;
+
+  /// Whether the task is complete; completed tasks have no reminder.
   final bool completed;
+
+  /// First-save timestamp retained when an existing task is edited.
   final String? createdAt;
+
+  /// Last local save timestamp.
   final String? updatedAt;
 
+  /// Converts a SQLite task row to a model, converting due time to local time.
   factory TodoTask.fromMap(Map<String, Object?> map) => TodoTask(
     id: map['id'] as int,
     title: map['title'] as String,
@@ -40,6 +60,7 @@ class TodoTask {
     updatedAt: map['updated_at'] as String?,
   );
 
+  /// Converts this task into SQLite column values for insert or update.
   Map<String, Object?> toMap() => {
     if (id != null) 'id': id,
     'title': title.trim(),

@@ -9,10 +9,13 @@ import '../models/person_summary.dart';
 import 'person_details_screen.dart';
 import 'transaction_form_screen.dart';
 
+/// Optional transaction-direction filter applied to person summary cards.
 enum _TypeFilter { all, lent, borrowed }
 
+/// Controls whether the overview shows unsettled or fully settled people.
 enum _StatusFilter { outstanding, settled }
 
+/// Main money dashboard with aggregate totals, filters, and person summaries.
 class OverviewScreen extends StatefulWidget {
   const OverviewScreen({super.key});
   @override
@@ -23,6 +26,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
   _TypeFilter _type = _TypeFilter.all;
   _StatusFilter _status = _StatusFilter.outstanding;
 
+  /// Rebuilds when provider data or local filters change.
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AppProvider>();
@@ -220,6 +224,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
     );
   }
 
+  /// Builds a direction filter chip; tapping it updates local filter state.
   Widget _filterChip(String label, bool selected, VoidCallback onTap) =>
       FilterChip(
         label: Text(label),
@@ -230,11 +235,13 @@ class _OverviewScreenState extends State<OverviewScreen> {
       );
 }
 
+/// Displays one person's net balance and opens their history when tapped.
 class _PersonTile extends StatelessWidget {
   const _PersonTile({required this.person, required this.onTap});
   final PersonSummary person;
   final VoidCallback onTap;
 
+  /// Builds one person summary card in the overview list.
   @override
   Widget build(BuildContext context) {
     final balance = person.netBalancePaise;
@@ -313,6 +320,7 @@ class _PersonTile extends StatelessWidget {
   }
 }
 
+/// Explains why the current person filters produced no visible results.
 class _EmptyState extends StatelessWidget {
   const _EmptyState({
     required this.icon,
@@ -324,6 +332,8 @@ class _EmptyState extends StatelessWidget {
   final String title;
   final String message;
   final Widget? action;
+
+  /// Builds the empty/filtered-results illustration and supporting text.
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),

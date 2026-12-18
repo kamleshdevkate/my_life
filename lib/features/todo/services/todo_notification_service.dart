@@ -8,6 +8,8 @@ import '../../../app/app_navigation.dart';
 import '../models/todo_task.dart';
 import '../screens/todo_screen.dart';
 
+/// Schedules and opens reminders for To-Do tasks using Android local notifications.
+/// The To-Do screen calls this after saving tasks and when it reloads its list.
 class TodoNotificationService {
   TodoNotificationService._();
   static final instance = TodoNotificationService._();
@@ -17,12 +19,14 @@ class TodoNotificationService {
   bool _initialized = false;
   int? _initialTaskId;
 
+  /// Returns and clears the task ID that launched the app from a notification.
   int? takeInitialTaskId() {
     final id = _initialTaskId;
     _initialTaskId = null;
     return id;
   }
 
+  /// Initializes time-zone data and notification callbacks once per app process.
   Future<void> initialize() async {
     if (_initialized) return;
     tz_data.initializeTimeZones();
@@ -47,6 +51,7 @@ class TodoNotificationService {
     _initialized = true;
   }
 
+  /// Opens the To-Do screen for the task when a user taps its notification.
   void _onNotificationTap(NotificationResponse response) {
     final id = int.tryParse(response.payload ?? '');
     final navigator = appNavigatorKey.currentState;
@@ -56,6 +61,7 @@ class TodoNotificationService {
     );
   }
 
+  /// Requests Android notification permission before a reminder is scheduled.
   Future<bool> requestNotificationPermission() async {
     await initialize();
     final android = _plugin
@@ -65,6 +71,7 @@ class TodoNotificationService {
     return await android?.requestNotificationsPermission() ?? true;
   }
 
+  /// Requests exact-alarm access when Android requires it for precise reminders.
   Future<bool> requestExactAlarmPermission() async {
     await initialize();
     final android = _plugin
@@ -78,6 +85,7 @@ class TodoNotificationService {
     return await android.canScheduleExactNotifications() ?? false;
   }
 
+  /// Schedules a future task reminder, or cancels it when it is invalid/inactive.
   Future<bool> schedule(TodoTask task) async {
     await initialize();
     final dueAt = task.dueAt;
@@ -128,11 +136,13 @@ class TodoNotificationService {
     return exact;
   }
 
+  /// Removes the scheduled reminder associated with a task database ID.
   Future<void> cancel(int id) async {
     await initialize();
     await _plugin.cancel(id: id);
   }
 
+  /// Rebuilds scheduled reminders from persisted tasks after app launch/restore.
   Future<void> reconcile(List<TodoTask> tasks) async {
     await initialize();
     for (final task in tasks) {

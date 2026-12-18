@@ -5,8 +5,11 @@ import '../widgets/auth_widgets.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
+/// Collects email/password or Google credentials before opening the dashboard.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.authService});
+
+  /// Firebase authentication operations supplied by [AuthGate].
   final AuthService authService;
 
   @override
@@ -28,6 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// Runs a sign-in request while showing progress and readable failures.
   Future<void> _run(Future<Object?> Function() operation) async {
     setState(() {
       _loading = true;
@@ -42,6 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Builds the login form; its buttons trigger [_login] or [_google].
   @override
   Widget build(BuildContext context) => AuthScaffold(
     title: 'Welcome back',
@@ -117,6 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
     ),
   );
 
+  /// Called by the Sign in button after checking email and password fields.
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     await _run(
@@ -127,8 +133,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Called by the Google button to start Firebase-backed Google sign-in.
   Future<void> _google() => _run(widget.authService.signInWithGoogle);
 
+  /// Validates a non-empty email address before sending it to Firebase.
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return 'Enter your email address';

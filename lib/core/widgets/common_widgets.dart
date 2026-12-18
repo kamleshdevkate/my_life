@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_theme.dart';
 import '../utils/money_format.dart';
 
+/// Full-width primary action button shared by forms.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -10,10 +11,17 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
   });
+
+  /// Text shown in the button.
   final String label;
+
+  /// Callback invoked when the user taps; null disables the button.
   final VoidCallback? onPressed;
+
+  /// Optional leading icon; defaults to a checkmark.
   final IconData? icon;
 
+  /// Builds the standardized full-width Material button.
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
@@ -30,6 +38,7 @@ class PrimaryButton extends StatelessWidget {
   );
 }
 
+/// Compact card showing one money total, its label, and a semantic color/icon.
 class SummaryCard extends StatelessWidget {
   const SummaryCard({
     super.key,
@@ -38,11 +47,20 @@ class SummaryCard extends StatelessWidget {
     required this.color,
     required this.icon,
   });
+
+  /// Label such as `To receive` or `Net balance`.
   final String title;
+
+  /// Amount in integer paise, formatted when rendered.
   final int amountPaise;
+
+  /// Color applied to the icon and total.
   final Color color;
+
+  /// Icon identifying this summary category.
   final IconData icon;
 
+  /// Builds the responsive summary card used on the money overview.
   @override
   Widget build(BuildContext context) => Expanded(
     child: Card(
@@ -79,10 +97,17 @@ class SummaryCard extends StatelessWidget {
   );
 }
 
+/// Section heading with an optional trailing count or action widget.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.title, {super.key, this.trailing});
+
+  /// Main heading text.
   final String title;
+
+  /// Optional widget aligned to the heading's right side.
   final Widget? trailing;
+
+  /// Builds the title row used to separate content sections.
   @override
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,

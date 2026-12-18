@@ -16,13 +16,18 @@ const _backupFileName = 'MyLife_Backup.mylife';
 const _folderMarkerKey = 'myLifeBackupFolder';
 const _backupMarkerKey = 'myLifeBackup';
 
+/// Holds the Google account authorized to access MyLife's Drive backup file.
 class DriveSession {
   const DriveSession(this.account);
 
+  /// Google Sign-In account whose OAuth token is used for Drive API requests.
   final GoogleSignInAccount account;
+
+  /// Email address used to match Drive access to the Firebase MyLife account.
   String get email => account.email;
 }
 
+/// Metadata shown by Backup & Restore without downloading the backup contents.
 class DriveBackupMetadata {
   const DriveBackupMetadata({
     required this.fileId,
@@ -31,20 +36,31 @@ class DriveBackupMetadata {
     required this.modifiedTime,
   });
 
+  /// Drive identifier used to download or update the existing backup.
   final String fileId;
+
+  /// User-visible name of the single backup file kept by MyLife.
   final String fileName;
+
+  /// Backup size reported by Drive, in bytes.
   final int sizeBytes;
+
+  /// Last modification time reported by Drive, if available.
   final DateTime? modifiedTime;
 }
 
+/// A user-readable failure from Drive backup authorization or API operations.
 class DriveBackupException implements Exception {
   const DriveBackupException(this.message);
+
+  /// Message safe to display in the backup screen.
   final String message;
 
   @override
   String toString() => message;
 }
 
+/// Signals that the selected Drive account differs from the app login email.
 class DriveAccountMismatchException extends DriveBackupException {
   const DriveAccountMismatchException()
     : super(
@@ -52,12 +68,15 @@ class DriveAccountMismatchException extends DriveBackupException {
       );
 }
 
+/// Authenticates the matching Google account and transfers the SQLite backup.
+/// [BackupService] calls this class; it uses the Drive REST API and OAuth token.
 class GoogleDriveService {
   static DriveSession? _cachedSession;
   static String? _cachedSessionEmail;
 
   final HttpClient _client = HttpClient();
 
+  /// Returns the in-memory authorization only when its email matches Firebase.
   static DriveSession? cachedSessionFor(String firebaseEmail) {
     if (_cachedSessionEmail == firebaseEmail.trim().toLowerCase()) {
       return _cachedSession;
@@ -65,6 +84,7 @@ class GoogleDriveService {
     return null;
   }
 
+  /// Starts Google sign-in, checks account email, and requests Drive file access.
   Future<DriveSession> connect(User firebaseUser) async {
     final expectedEmail = firebaseUser.email?.trim().toLowerCase();
     if (expectedEmail == null || expectedEmail.isEmpty) {
@@ -140,12 +160,14 @@ class GoogleDriveService {
     _cachedSessionEmail = email.trim().toLowerCase();
   }
 
+  /// Revokes local Google Drive authorization without signing out of Firebase.
   Future<void> disconnect() async {
     await GoogleSignIn.instance.disconnect();
     _cachedSession = null;
     _cachedSessionEmail = null;
   }
 
+  /// Finds the app-owned backup and returns its Drive metadata, if present.
   Future<DriveBackupMetadata?> getBackup(DriveSession session) async {
     final token = await _accessToken(session);
     final folder = await _findFolder(token, session.email);
@@ -163,6 +185,7 @@ class GoogleDriveService {
     return _metadataFrom(file);
   }
 
+  /// Creates or replaces the single MyLife backup file in the user's Drive.
   Future<DriveBackupMetadata> uploadBackup(
     DriveSession session,
     Uint8List bytes,
@@ -220,6 +243,7 @@ class GoogleDriveService {
     return _metadataFrom(file, fallbackSize: bytes.length);
   }
 
+  /// Downloads backup bytes; database validation happens in [AppDatabase].
   Future<Uint8List> downloadBackup(DriveSession session) async {
     final token = await _accessToken(session);
     final folder = await _findFolder(token, session.email);
@@ -459,5 +483,6 @@ class GoogleDriveService {
   static const _fileFields =
       'id,name,mimeType,modifiedTime,size,parents,owners(emailAddress),appProperties';
 
+  /// Closes the HTTP client when the backup screen is disposed.
   void close() => _client.close(force: true);
 }
