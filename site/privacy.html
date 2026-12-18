@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacy policy for the MyLife personal finance app.">
+  <title>Privacy Policy — MyLife</title>
+  <style>
+    :root { color-scheme: light; --ink: #20243a; --muted: #60677d; --accent: #5142ce; --paper: #f6f5ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { width: min(820px, calc(100% - 32px)); margin: 42px auto; padding: 42px; background: white; border-radius: 24px; box-shadow: 0 16px 50px #25205b12; }
+    a { color: var(--accent); }
+    h1 { margin: 8px 0 4px; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.15; }
+    h2 { margin: 30px 0 8px; font-size: 1.2rem; }
+    p, li { color: var(--muted); }
+    .brand { color: var(--accent); font-size: 14px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .updated { font-size: 14px; }
+    @media (max-width: 560px) { main { margin: 16px auto; padding: 28px 22px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><a href="/">MyLife</a></div>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: December 15, 2026</p>
+    <p>This policy explains how the MyLife mobile app handles information when you use it.</p>
+
+    <h2>Information you enter</h2>
+    <p>MyLife lets you enter people’s names, lending or borrowing entries, amounts, dates, payment history, task details, and Daily Journal entries. This information is stored in a local SQLite database on your device. MyLife does not automatically upload this database to Firebase or sync it between devices.</p>
+
+    <h2>Password Manager</h2>
+    <p>Password Manager stores login titles, usernames, passwords, websites, and notes in a local encrypted vault. You create a separate four-digit numeric PIN; it is not your MyLife sign-in password, and MyLife does not store it. Credential fields are encrypted on the device before being saved. The vault locks when the app goes to the background. If you forget the PIN, MyLife cannot recover or decrypt the vault. Resetting the vault deletes its saved credential entries. A four-digit PIN has limited protection if someone obtains a database or Drive backup and attempts guesses offline.</p>
+
+    <h2>Sign-in</h2>
+    <p>MyLife uses Firebase Authentication for account sign-in. Depending on the sign-in method you choose, Firebase processes account information such as your email address and authentication credentials. MyLife uses your signed-in account to provide access to the app and to match it with the Google account selected for Drive backup.</p>
+
+    <h2>To-Do list and reminders</h2>
+    <p>Task names, notes, due dates, priorities, completion status, and reminder settings are stored in the local SQLite database on your device. Reminder notifications are scheduled locally by Android; MyLife does not send task reminders through a server. Daily Journal saves the dates and text you write in the same local database. If you create a Google Drive backup, task and journal records are included in the database backup. Android notification and exact-alarm permissions are used to display reminders at the times you choose. Exact timing depends on the permissions and settings on your device.</p>
+
+    <h2>Optional Google Drive backup and restore</h2>
+    <p>Drive access is optional. If you choose to connect Google Drive and create a backup, MyLife requests the <code>drive.file</code> permission and creates or updates a MyLife backup file in a MyLife folder in the Google Drive account you select. The backup contains a copy of the app’s SQLite database, including people, financial records, and the encrypted password vault entries.</p>
+    <p>MyLife does not encrypt the entire database backup before uploading it. Password vault entry contents remain encrypted inside the database and require the vault PIN to decrypt. People and financial records are not encrypted as a whole in the backup. Google Drive applies its account access controls and encryption at rest. Anyone who can access the backup file through that Google account may be able to read the unencrypted records and may attempt to guess the four-digit vault PIN offline. Protect your Google account and Drive access accordingly.</p>
+    <p>MyLife performs backup and restore only when you choose those actions. Restoring replaces the transaction database on that device with the data in the selected MyLife backup. You can remove the backup from Google Drive using Drive, or disconnect Drive access from within MyLife.</p>
+
+    <h2>Information sharing</h2>
+    <p>MyLife does not sell your personal information. Personal records remain on your device unless you choose to upload a backup to Google Drive. Firebase Authentication and Google Drive process information as needed to provide the sign-in and Drive services you choose to use, subject to their own privacy terms.</p>
+
+    <h2>Retention and deletion</h2>
+    <p>Financial records, tasks, and Daily Journal entries remain in the app’s local database until you delete them in the app or remove the app’s data or uninstall MyLife. A Drive backup remains in your Google Drive until you delete it there. Signing out of MyLife does not delete local records or Drive backups.</p>
+
+    <h2>Children</h2>
+    <p>MyLife is a general personal finance utility and is not designed specifically for children.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>This policy may be updated if the app’s data practices change. The latest version will be published at this address.</p>
+
+    <h2>Contact</h2>
+    <p>For questions about this policy or MyLife’s handling of information, contact <a href="mailto:kamleshdevkate12@gmail.com">kamleshdevkate12@gmail.com</a>.</p>
+
+    <p><a href="/">Return to MyLife</a></p>
+  </main>
+</body>
+</html>

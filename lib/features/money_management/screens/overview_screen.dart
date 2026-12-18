@@ -346,7 +346,7 @@ class _EmptyState extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, color: Color(0xFF77798B)),
         ),
-        if (action != null) action!,
+        ?action,
       ],
     ),
   );

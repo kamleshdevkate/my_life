@@ -16,11 +16,12 @@ class PaymentHistoryScreen extends StatelessWidget {
     final transactions = context.watch<AppProvider>().transactions.where(
       (item) => item.id == transactionId,
     );
-    if (transactions.isEmpty)
+    if (transactions.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Payment history')),
         body: const Center(child: Text('Transaction not found.')),
       );
+    }
     final item = transactions.first;
     return Scaffold(
       appBar: AppBar(title: const Text('Payment history')),
@@ -28,12 +29,14 @@ class PaymentHistoryScreen extends StatelessWidget {
         child: FutureBuilder<List<Payment>>(
           future: context.read<AppProvider>().paymentsFor(transactionId),
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting)
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
-            if (snapshot.hasError)
+            }
+            if (snapshot.hasError) {
               return Center(
                 child: Text('Could not load payments: ${snapshot.error}'),
               );
+            }
             final payments = snapshot.data ?? [];
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

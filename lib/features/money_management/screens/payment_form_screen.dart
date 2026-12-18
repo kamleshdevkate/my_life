@@ -40,10 +40,11 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
       );
       if (mounted) Navigator.pop(context);
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not save payment: $error')),
         );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -114,10 +115,12 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
                 ),
                 validator: (value) {
                   final parsed = value == null ? null : parseMoney(value);
-                  if (parsed == null || parsed <= 0)
+                  if (parsed == null || parsed <= 0) {
                     return 'Enter an amount greater than zero';
-                  if (parsed > widget.transaction.remainingPaise)
+                  }
+                  if (parsed > widget.transaction.remainingPaise) {
                     return 'Cannot exceed ${formatMoney(widget.transaction.remainingPaise)} remaining';
+                  }
                   return null;
                 },
               ),

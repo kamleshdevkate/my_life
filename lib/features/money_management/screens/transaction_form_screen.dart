@@ -110,9 +110,10 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       }
       if (mounted) Navigator.pop(context);
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Could not save: $error')));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -234,13 +235,16 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                   hintText: '0.00',
                 ),
                 validator: (value) {
-                  if (value == null || value.trim().isEmpty)
+                  if (value == null || value.trim().isEmpty) {
                     return 'Enter an amount';
+                  }
                   final parsed = parseMoney(value);
-                  if (parsed == null || parsed <= 0)
+                  if (parsed == null || parsed <= 0) {
                     return 'Enter an amount greater than zero (up to 2 decimals)';
-                  if (item != null && parsed < item.paidPaise)
+                  }
+                  if (item != null && parsed < item.paidPaise) {
                     return 'Cannot be less than ${formatMoney(item.paidPaise)} already paid';
+                  }
                   return null;
                 },
               ),

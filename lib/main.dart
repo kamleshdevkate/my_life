@@ -1,31 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'app/app_provider.dart';
-import 'app/app_theme.dart';
+import 'app/app.dart';
 import 'core/database/app_database.dart';
-import 'features/dashboard/dashboard_screen.dart';
+import 'firebase_options.dart';
+import 'features/todo/services/todo_notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await TodoNotificationService.instance.initialize();
+  var firebaseConfigured = false;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    firebaseConfigured = true;
+  } on Object {
+    // Show setup instructions until FlutterFire generates real project options.
+  }
   runApp(
     ChangeNotifierProvider(
       create: (_) => AppProvider(AppDatabase.instance)..load(),
-      child: const MyLifeApp(),
+      child: MyLifeApp(firebaseConfigured: firebaseConfigured),
     ),
   );
-}
-
-class MyLifeApp extends StatelessWidget {
-  const MyLifeApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MyLife',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const DashboardScreen(),
-    );
-  }
 }

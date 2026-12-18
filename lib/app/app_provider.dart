@@ -5,6 +5,7 @@ import '../features/money_management/models/money_transaction.dart';
 import '../features/money_management/models/person_activity.dart';
 import '../features/money_management/models/person_summary.dart';
 import '../features/money_management/models/payment.dart';
+import '../features/todo/services/todo_notification_service.dart';
 
 class AppProvider extends ChangeNotifier {
   AppProvider(this._database);
@@ -124,6 +125,17 @@ class AppProvider extends ChangeNotifier {
 
   Future<List<PersonActivity>> personHistory(String personName) =>
       _database.getPersonHistory(personName);
+
+  Future<Uint8List> createBackupSnapshot() =>
+      _database.createConsistentSnapshot();
+
+  Future<void> restoreBackup(Uint8List bytes) async {
+    await _database.restoreFromBackup(bytes);
+    await load();
+    await TodoNotificationService.instance.reconcile(
+      await _database.getTodoTasks(),
+    );
+  }
 
   Future<void> deleteTransaction(int id) async {
     await _database.deleteTransaction(id);

@@ -7,7 +7,6 @@ import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../models/money_transaction.dart';
 import '../models/person_activity.dart';
-import '../models/person_summary.dart';
 import 'transaction_details_screen.dart';
 import 'transaction_form_screen.dart';
 

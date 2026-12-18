@@ -1,15 +1,38 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
+import '../backup_restore/screens/backup_restore_screen.dart';
+import '../diary/screens/daily_journal_screen.dart';
 import '../money_management/screens/overview_screen.dart';
+import '../password_manager/screens/password_manager_screen.dart';
+import '../todo/screens/todo_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.onSignOut});
+
+  final Future<void> Function()? onSignOut;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('MyLife')),
+      appBar: AppBar(
+        title: const Text('MyLife'),
+        actions: [
+          IconButton(
+            tooltip: 'Backup & Restore',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BackupRestoreScreen()),
+            ),
+            icon: const Icon(Icons.cloud_sync_outlined),
+          ),
+          if (onSignOut != null)
+            IconButton(
+              tooltip: 'Sign out',
+              onPressed: () => onSignOut!(),
+              icon: const Icon(Icons.logout_rounded),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -79,20 +102,35 @@ class DashboardScreen extends StatelessWidget {
               comingSoon: true,
             ),
             const SizedBox(height: 10),
-            const _ModuleCard(
+            _ModuleCard(
               title: 'Password Manager',
-              description: 'A place for your important credentials.',
+              description: 'Save and generate logins in an encrypted vault.',
               icon: Icons.lock_outline_rounded,
               color: Color(0xFFDE9841),
-              comingSoon: true,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const PasswordManagerScreen(),
+                ),
+              ),
             ),
             const SizedBox(height: 10),
-            const _ModuleCard(
+            _ModuleCard(
               title: 'To-Do List',
               description: 'Keep your tasks and plans together.',
               icon: Icons.checklist_rounded,
               color: Color(0xFF4787C8),
-              comingSoon: true,
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const TodoScreen())),
+            ),
+            const SizedBox(height: 10),
+            _ModuleCard(
+              title: 'Daily Journal',
+              description: 'Capture the day and search your past entries.',
+              icon: Icons.auto_stories_outlined,
+              color: const Color(0xFF9B6BC1),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DailyJournalScreen()),
+              ),
             ),
           ],
         ),
